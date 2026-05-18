@@ -1,0 +1,97 @@
+import { useState } from "react";
+
+export default function App() {
+  const [seat, setSeat] = useState("");
+  const [train, setTrain] = useState("");
+  const [cart, setCart] = useState([]);
+  const [orders, setOrders] = useState([]);
+
+  const menu = [
+    { id: 1, name: "Veg Thali", price: 120 },
+    { id: 2, name: "Chicken Biryani", price: 180 },
+    { id: 3, name: "Tea", price: 15 },
+    { id: 4, name: "Coffee", price: 25 },
+    { id: 5, name: "Sandwich", price: 60 }
+  ];
+
+  function addToCart(item) {
+    setCart([...cart, item]);
+  }
+
+  function placeOrder() {
+    if (!train || !seat || cart.length === 0) return;
+
+    const newOrder = {
+      id: Date.now(),
+      train,
+      seat,
+      items: cart,
+      status: "Preparing"
+    };
+
+    setOrders([newOrder, ...orders]);
+    setCart([]);
+  }
+
+  return (
+    <div className="p-4 max-w-4xl mx-auto">
+      <h1 className="text-2xl font-bold mb-4">Train Food Ordering System</h1>
+
+      <div className="grid gap-2 mb-4">
+        <input
+          className="border p-2"
+          placeholder="Enter Train Number"
+          value={train}
+          onChange={(e) => setTrain(e.target.value)}
+        />
+        <input
+          className="border p-2"
+          placeholder="Enter Seat Number"
+          value={seat}
+          onChange={(e) => setSeat(e.target.value)}
+        />
+      </div>
+
+      <h2 className="text-xl font-semibold mb-2">Menu</h2>
+      <div className="grid gap-2 mb-4">
+        {menu.map((item) => (
+          <div key={item.id} className="border p-2 flex justify-between">
+            <span>{item.name} - ₹{item.price}</span>
+            <button
+              className="bg-blue-500 text-white px-2 py-1"
+              onClick={() => addToCart(item)}
+            >
+              Add
+            </button>
+          </div>
+        ))}
+      </div>
+
+      <h2 className="text-xl font-semibold">Cart</h2>
+      <ul className="mb-2">
+        {cart.map((item, idx) => (
+          <li key={idx}>{item.name} - ₹{item.price}</li>
+        ))}
+      </ul>
+
+      <button
+        className="bg-green-600 text-white px-4 py-2"
+        onClick={placeOrder}
+      >
+        Place Order
+      </button>
+
+      <h2 className="text-xl font-semibold mt-6">Orders</h2>
+      {orders.map((order) => (
+        <div key={order.id} className="border p-2 mt-2">
+          <p><b>Train:</b> {order.train}</p>
+          <p><b>Seat:</b> {order.seat}</p>
+          <p><b>Status:</b> {order.status}</p>
+          <p>
+            <b>Items:</b> {order.items.map(i => i.name).join(", ")}
+          </p>
+        </div>
+      ))}
+    </div>
+  );
+}
